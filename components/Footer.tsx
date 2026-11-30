@@ -4,6 +4,7 @@ import TendaLink from "./TendaLink";
 import { useRef } from "react";
 import { gsap, ScrollTrigger, useGSAP, prefersReduced } from "@/lib/gsap";
 import { LOGO } from "@/lib/logo-data";
+import { isTouch, onVisible } from "@/lib/touch";
 
 const LIMITLESS = process.env.NEXT_PUBLIC_LIMITLESS_URL || "https://www.limitlessmedia.it";
 const THREADS = 9; // fili per lettera
@@ -126,6 +127,29 @@ export default function Footer() {
           );
         }
       };
+
+      const pullOnce = () => {
+        const b = s.viewBox.baseVal;
+        mouse.x = b.x + b.width * 0.55;
+        mouse.y = b.y + b.height * 0.45;
+        mouse.inside = true;
+        gsap.delayedCall(0.9, () => (mouse.inside = false));
+      };
+
+      // touch: visibilità e strattone con IntersectionObserver, niente ScrollTrigger
+      if (isTouch()) {
+        const io = new IntersectionObserver(([e]) => (e.isIntersecting ? gsap.ticker.add(tick) : gsap.ticker.remove(tick)));
+        io.observe(root.current!);
+        const off = onVisible(s, pullOnce, "0px 0px -25% 0px");
+        return () => {
+          io.disconnect();
+          off();
+          gsap.ticker.remove(tick);
+          s.removeEventListener("pointermove", move);
+          s.removeEventListener("pointerleave", leave);
+          threads.forEach((t) => t.el.remove());
+        };
+      }
 
       // gira solo quando il footer è visibile
       ScrollTrigger.create({

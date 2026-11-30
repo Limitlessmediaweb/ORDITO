@@ -2,6 +2,7 @@
 
 import { useRef } from "react";
 import { gsap, useGSAP } from "@/lib/gsap";
+import { isTouch, onVisible } from "@/lib/touch";
 
 /** Scheda tecnica: le righe si tracciano come linee di quota, i valori si "decodificano". */
 export default function SchedaTecnica({ righe, codice }: { righe: [string, string][]; codice: string }) {
@@ -14,18 +15,29 @@ export default function SchedaTecnica({ righe, codice }: { righe: [string, strin
         const q = gsap.utils.selector(root);
         gsap.set(q("[data-rule]"), { scaleX: 0, transformOrigin: "0% 50%" });
         gsap.set(q("[data-k], [data-v]"), { autoAlpha: 0 });
-        const tl = gsap.timeline({ scrollTrigger: { trigger: root.current, start: "top 80%", once: true } });
+        // touch: parte con IntersectionObserver invece di ScrollTrigger
+        const touch = isTouch();
+        const tl = gsap.timeline(touch ? { paused: true } : { scrollTrigger: { trigger: root.current, start: "top 80%", once: true } });
         q("[data-row]").forEach((row, i) => {
           const v = row.querySelector<HTMLElement>("[data-v]")!;
-          tl.to(row.querySelector("[data-rule]"), { scaleX: 1, duration: 0.5, ease: "power2.inOut" }, i * 0.08)
-            .to(row.querySelector("[data-k]"), { autoAlpha: 1, duration: 0.3 }, i * 0.08 + 0.2)
-            .to(v, { autoAlpha: 1, duration: 0.01 }, i * 0.08 + 0.25)
+          tl.to(row.querySelector("[data-rule]"), { scaleX: 1, duration: 0.5, ease: "power2.inOut" }, i * 0.08).to(
+            row.querySelector("[data-k]"),
+            { autoAlpha: 1, duration: 0.3 },
+            i * 0.08 + 0.2,
+          );
+          // touch: niente scramble (i caratteri casuali vanno a capo e cambiano l'altezza della riga)
+          if (touch) {
+            tl.to(v, { autoAlpha: 1, duration: 0.5 }, i * 0.08 + 0.25);
+            return;
+          }
+          tl.to(v, { autoAlpha: 1, duration: 0.01 }, i * 0.08 + 0.25)
             .to(
               v,
               { scrambleText: { text: v.dataset.text!, chars: "0123456789×/·-ABCDEFGHIJKLMNOPQRSTUVWXYZ", speed: 0.6 }, duration: 0.7 },
               i * 0.08 + 0.25,
             );
         });
+        if (touch) return onVisible(root.current, () => tl.play());
       });
     },
     { scope: root },

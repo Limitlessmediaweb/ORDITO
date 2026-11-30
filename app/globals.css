@@ -1,5 +1,12 @@
 @import "tailwindcss";
 
+/* telefono/tablet (puntatore non fine): sezioni normali una sotto l'altra, niente pin */
+@custom-variant touch {
+  @media (pointer: coarse), (pointer: none) {
+    @slot;
+  }
+}
+
 @theme {
   --color-cemento: #d9d6d0;
   --color-grafite: #141414;

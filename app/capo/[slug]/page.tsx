@@ -49,7 +49,7 @@ export default async function CapoPage({ params }: PageProps<"/capo/[slug]">) {
           <p className="tag text-filo-ink">
             {capo.codice} · {String(i + 1).padStart(2, "0")}/06
           </p>
-          <SplitTitle className="mt-3 font-display text-[18vw] uppercase leading-[0.86] md:text-[8.5vw]">{capo.nome}</SplitTitle>
+          <SplitTitle className="mt-3 font-display text-[18vw] uppercase leading-[0.86] max-md:touch:text-[15vw] md:text-[8.5vw]">{capo.nome}</SplitTitle>
           <p className="mt-6 max-w-md text-lg leading-snug">{capo.descrizione}</p>
           <p className="mt-6 font-mono text-xl">
             {euro(capo.prezzo)} <span className="tag text-gesso-ink">prezzo dimostrativo</span>
@@ -85,7 +85,7 @@ export default async function CapoPage({ params }: PageProps<"/capo/[slug]">) {
         <p className="tag text-gesso-ink">Prossimo capo</p>
         <TendaLink
           href={`/capo/${next.slug}`}
-          className="group mt-2 inline-flex items-baseline gap-4 font-display text-[14vw] uppercase leading-none md:text-[7vw]"
+          className="group mt-2 inline-flex items-baseline gap-4 font-display text-[14vw] uppercase leading-none max-md:touch:text-[12vw] md:text-[7vw]"
         >
           {next.nome}
           <span className="text-filo-ink transition-transform duration-500 group-hover:translate-x-3">→</span>

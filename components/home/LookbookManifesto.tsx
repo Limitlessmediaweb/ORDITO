@@ -6,6 +6,7 @@ import { gsap, Flip, useGSAP, MQ } from "@/lib/gsap";
 import { deferInit } from "@/lib/deferInit";
 import { setTone } from "@/lib/tone";
 import { useViewportKey } from "@/lib/useViewportKey";
+import { onZone } from "@/lib/touch";
 
 const LOOKS = [
   {
@@ -144,6 +145,15 @@ export default function LookbookManifesto() {
           mm.add(MQ.reduced, () => {
             gsap.set(q("[data-look]"), { clipPath: "none" });
           });
+
+          // touch: foto e manifesto una sotto l'altra; il tono scuro dell'header con IntersectionObserver
+          mm.add(MQ.touch, () => {
+            const off = onZone(q("[data-lookbook]")[0], (on) => setTone("lookbook", on));
+            return () => {
+              off();
+              setTone("lookbook", false);
+            };
+          });
         }),
       ),
     { scope: root, dependencies: [vk], revertOnUpdate: true },
@@ -151,19 +161,19 @@ export default function LookbookManifesto() {
 
   return (
     <div ref={root} id="lookbook" className="relative">
-      <div data-stage className="relative h-svh overflow-hidden motion-reduce:h-auto">
+      <div data-stage className="relative h-svh overflow-hidden motion-reduce:h-auto touch:flex touch:h-auto touch:flex-col">
         {/* ---- Cap. 7 Manifesto (sotto) ---- */}
         <section
           aria-labelledby="manifesto-title"
-          className="absolute inset-0 flex flex-col justify-center bg-cemento px-5 md:px-10 motion-reduce:relative motion-reduce:py-24"
+          className="absolute inset-0 flex flex-col justify-center bg-cemento px-5 md:px-10 motion-reduce:relative motion-reduce:py-24 touch:relative touch:py-24"
         >
-          <header data-manifesto-head className="absolute left-5 top-20 md:left-10 md:top-28">
+          <header data-manifesto-head className="absolute left-5 top-20 md:left-10 md:top-28 touch:static touch:mb-8">
             <p className="tag text-filo-ink">Cap. 07</p>
             <h2 id="manifesto-title" className="mt-2 font-display text-4xl uppercase leading-none md:text-6xl">
               Manifesto
             </h2>
           </header>
-          <p className="max-w-[62vw] font-display text-[13vw] uppercase leading-[0.92] md:max-w-[60vw] md:text-[6.6vw]">
+          <p className="max-w-[62vw] touch:max-w-none font-display text-[13vw] uppercase leading-[0.92] md:max-w-[60vw] md:text-[6.6vw]">
             <span className="sr-only">Non vendiamo capi finiti. Mostriamo come si finiscono.</span>
             {RIGHE.map((r, i) => (
               <span key={i} data-riga aria-hidden="true" className="relative block pb-[0.12em]">
@@ -182,9 +192,9 @@ export default function LookbookManifesto() {
           </p>
           <div
             data-card
-            className="absolute bottom-24 right-6 aspect-[4/5] w-[40vw] md:bottom-auto md:right-[8vw] md:top-1/2 md:w-[22vw] md:-translate-y-1/2"
+            className="absolute bottom-24 right-6 aspect-[4/5] w-[40vw] md:bottom-auto md:right-[8vw] md:top-1/2 md:w-[22vw] md:-translate-y-1/2 touch:hidden"
           />
-          <p data-card-cap className="tag absolute bottom-16 right-6 md:bottom-[calc(50%-17vw)] md:right-[8vw]">
+          <p data-card-cap className="tag absolute bottom-16 right-6 md:bottom-[calc(50%-17vw)] md:right-[8vw] touch:hidden">
             Look 06 · Tetto, luce piatta
           </p>
         </section>
@@ -192,7 +202,8 @@ export default function LookbookManifesto() {
         {/* ---- Cap. 6 Lookbook (sopra) ---- */}
         <section
           aria-labelledby="lookbook-title"
-          className="absolute inset-0 motion-reduce:relative motion-reduce:grid motion-reduce:gap-2"
+          data-lookbook
+          className="absolute inset-0 motion-reduce:relative motion-reduce:grid motion-reduce:gap-2 touch:relative touch:order-first touch:grid touch:gap-2"
         >
           <h2 id="lookbook-title" className="sr-only">
             Lookbook
@@ -201,7 +212,7 @@ export default function LookbookManifesto() {
             <figure
               key={l.img}
               data-look
-              className="absolute inset-0 overflow-hidden bg-grafite will-change-[clip-path] motion-reduce:relative motion-reduce:aspect-[4/5]"
+              className="absolute inset-0 overflow-hidden bg-grafite will-change-[clip-path] motion-reduce:relative motion-reduce:aspect-[4/5] touch:relative touch:aspect-[4/5] md:touch:aspect-[4/3]"
             >
               <div data-look-img className="absolute inset-0">
                 <Image src={l.img} alt={l.alt} fill sizes="100vw" className="object-cover" priority={false} />
@@ -215,7 +226,7 @@ export default function LookbookManifesto() {
           <div
             data-kin-wrap
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 z-[3] flex flex-col justify-center gap-[2vh] overflow-hidden mix-blend-difference text-carta motion-reduce:hidden"
+            className="pointer-events-none absolute inset-0 z-[3] flex flex-col justify-center gap-[2vh] overflow-hidden mix-blend-difference text-carta motion-reduce:hidden touch:hidden"
           >
             <p data-kin className="whitespace-nowrap font-display text-[24vw] uppercase leading-[0.85] md:text-[17vw]">
               Cemento · Luce dura · Cemento ·

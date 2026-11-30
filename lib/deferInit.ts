@@ -1,6 +1,7 @@
 "use client";
 
 import { ScrollTrigger } from "@/lib/gsap";
+import { isTouch } from "@/lib/touch";
 
 /**
  * Coda di inizializzazione per le sezioni sotto la piega.
@@ -47,6 +48,8 @@ function pump() {
  * che stanno sopra di loro nella pagina: si ordinano per posizione nel DOM, i pin prima.
  */
 export function refreshInPageOrder() {
+  // su touch non ci sono trigger: nessun refresh (su iPhone fermerebbe l'inerzia)
+  if (isTouch()) return;
   ScrollTrigger.sort((a: ScrollTrigger, b: ScrollTrigger) => {
     const ta = a.trigger as Element | undefined;
     const tb = b.trigger as Element | undefined;

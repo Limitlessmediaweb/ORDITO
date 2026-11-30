@@ -34,10 +34,13 @@ if (typeof window !== "undefined") {
 
 /** Query condivise per gsap.matchMedia() */
 export const MQ = {
-  desktop: "(min-width: 768px) and (prefers-reduced-motion: no-preference)",
-  mobile: "(max-width: 767.98px) and (prefers-reduced-motion: no-preference)",
+  // pin e scrub solo con puntatore fine (computer): su telefono/tablet lo scroll resta nativo
+  desktop: "(pointer: fine) and (min-width: 768px) and (prefers-reduced-motion: no-preference)",
+  mobile: "(pointer: fine) and (max-width: 767.98px) and (prefers-reduced-motion: no-preference)",
   reduced: "(prefers-reduced-motion: reduce)",
   fine: "(pointer: fine) and (prefers-reduced-motion: no-preference)",
+  /** telefono/tablet: puntatore non fine */
+  touch: "(pointer: coarse) and (prefers-reduced-motion: no-preference), (pointer: none) and (prefers-reduced-motion: no-preference)",
 } as const;
 
 export const prefersReduced = () => typeof window !== "undefined" && window.matchMedia(MQ.reduced).matches;

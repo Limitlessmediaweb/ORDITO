@@ -3,6 +3,7 @@
 import { useRef } from "react";
 import { gsap, useGSAP, MQ } from "@/lib/gsap";
 import { deferInit } from "@/lib/deferInit";
+import { onVisible } from "@/lib/touch";
 
 // Geometria della t-shirt assemblata (viewBox 1000×1000)
 const FRONT = "M430 290 Q500 345 570 290 L660 312 Q652 372 665 430 L665 760 L335 760 L335 430 Q348 372 340 312 Z";
@@ -54,8 +55,11 @@ export default function Maglietta() {
           const q = gsap.utils.selector(root);
           const mm = gsap.matchMedia();
 
-          mm.add({ desktop: MQ.desktop, mobile: MQ.mobile, reduced: MQ.reduced }, (ctx) => {
-            const { mobile, reduced } = ctx.conditions as { desktop: boolean; mobile: boolean; reduced: boolean };
+          mm.add({ desktop: MQ.desktop, mobile: MQ.mobile, reduced: MQ.reduced, touch: MQ.touch }, (ctx) => {
+            const c = ctx.conditions as { desktop: boolean; mobile: boolean; reduced: boolean; touch: boolean };
+            const { reduced, touch } = c;
+            // touch: niente pin/scrub, la scena si gioca da sola quando entra nello schermo (versione telefono sotto i 768 px)
+            const mobile = c.mobile || (touch && window.matchMedia("(max-width: 767.98px)").matches);
             const pieces = PIECES.filter((p) => !mobile || p.mobile);
             const seams = q("[data-seam-reveal]").filter((_, i) => !mobile || SEAMS[i].mobile);
 
@@ -80,8 +84,8 @@ export default function Maglietta() {
 
             const tl = gsap.timeline({
               defaults: { ease: "power2.inOut" },
-              paused: reduced,
-              scrollTrigger: reduced
+              paused: reduced || touch,
+              scrollTrigger: reduced || touch
                 ? undefined
                 : {
                     trigger: root.current,
@@ -206,6 +210,8 @@ export default function Maglietta() {
             tl.to({}, { duration: 0.6 });
 
             if (reduced) tl.progress(1);
+            if (touch)
+              return onVisible(q("[data-stage]")[0], () => tl.timeScale(tl.duration() / 7).play(), "0px 0px -35% 0px");
           });
         }),
       ),

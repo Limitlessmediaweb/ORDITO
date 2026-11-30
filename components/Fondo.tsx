@@ -4,6 +4,7 @@ import { useRef } from "react";
 import { usePathname } from "next/navigation";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import { setTone, resetTone } from "@/lib/tone";
+import { isTouch, onZone } from "@/lib/touch";
 
 /**
  * Fondo globale: le sezioni sono trasparenti, il passaggio cemento → grafite
@@ -19,6 +20,15 @@ export default function Fondo() {
       const zones = gsap.utils.toArray<HTMLElement>("[data-tone='dark']");
       gsap.set(velo.current, { opacity: 0 });
       resetTone();
+
+      // touch: niente velo legato allo scroll (le zone scure hanno il loro fondo), solo il tono con IntersectionObserver
+      if (isTouch()) {
+        const offs = zones.map((el, i) => onZone(el, (on) => setTone(`zona-${i}`, on)));
+        return () => {
+          offs.forEach((off) => off());
+          resetTone();
+        };
+      }
 
       zones.forEach((el, i) => {
         // data-velo="off": la zona ha già un fondo pieno, cambia solo il tono di header e cursore

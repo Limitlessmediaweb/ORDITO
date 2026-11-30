@@ -1,7 +1,8 @@
 "use client";
 
 import { useRef } from "react";
-import { gsap, useGSAP } from "@/lib/gsap";
+import { gsap, useGSAP, MQ } from "@/lib/gsap";
+import { onVisible } from "@/lib/touch";
 
 /** Testo "cucito" riga per riga: una linea rossa tratteggiata scorre sotto e la riga compare. */
 export default function Cucito({ righe, className }: { righe: string[]; className?: string }) {
@@ -9,7 +10,7 @@ export default function Cucito({ righe, className }: { righe: string[]; classNam
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
+      mm.add(MQ.fine, () => {
         const q = gsap.utils.selector(root);
         q("[data-riga]").forEach((r) => {
           const dash = r.querySelector("[data-dash]");
@@ -22,6 +23,21 @@ export default function Cucito({ righe, className }: { righe: string[]; classNam
             0.05,
           );
         });
+      });
+      // touch: ogni riga compare con IntersectionObserver (solo opacity/transform)
+      mm.add(MQ.touch, () => {
+        const q = gsap.utils.selector(root);
+        const offs = q("[data-riga]").map((r) => {
+          const dash = r.querySelector("[data-dash]");
+          const txt = r.querySelector("[data-txt]");
+          gsap.set(dash, { scaleX: 0 });
+          gsap.set(txt, { autoAlpha: 0, y: 24 });
+          return onVisible(r, () => {
+            gsap.to(dash, { scaleX: 1, duration: 0.9, ease: "power2.inOut" });
+            gsap.to(txt, { autoAlpha: 1, y: 0, duration: 0.9, ease: "ago", delay: 0.1 });
+          });
+        });
+        return () => offs.forEach((off) => off());
       });
     },
     { scope: root },

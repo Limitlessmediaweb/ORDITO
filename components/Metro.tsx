@@ -2,6 +2,7 @@
 
 import { useRef } from "react";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
+import { isTouch, onScrollProgress } from "@/lib/touch";
 
 const CM = 150; // un metro da sarta
 const PX = 36; // pixel per centimetro
@@ -16,6 +17,8 @@ export default function Metro() {
       const setY = gsap.quickSetter(tape.current, "y", "px");
       const update = (p: number) => setY(innerHeight / 2 - p * CM * PX);
       update(0);
+      // touch: avanzamento da un listener passivo, niente ScrollTrigger
+      if (isTouch()) return onScrollProgress(update);
       ScrollTrigger.create({
         start: 0,
         end: "max",

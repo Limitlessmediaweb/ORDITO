@@ -1,7 +1,8 @@
 "use client";
 
 import { useRef, type ReactNode } from "react";
-import { gsap, SplitText, useGSAP } from "@/lib/gsap";
+import { gsap, SplitText, useGSAP, MQ } from "@/lib/gsap";
+import { onVisible } from "@/lib/touch";
 
 /** Titolo che entra lettera per lettera da una maschera di riga (SplitText). */
 export default function SplitTitle({
@@ -21,10 +22,15 @@ export default function SplitTitle({
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
+      mm.add(MQ.fine, () => {
         const split = SplitText.create(root.current, { type: "lines,chars", mask: "lines", linesClass: "split-line" });
         gsap.from(split.chars, { yPercent: 110, duration: 1, stagger: 0.022, ease: "ago", delay });
         return () => split.revert();
+      });
+      // touch: niente SplitText (cambia l'altezza del titolo), solo opacity/transform
+      mm.add(MQ.touch, () => {
+        gsap.set(root.current, { autoAlpha: 0, y: 30 });
+        return onVisible(root.current, () => gsap.to(root.current, { autoAlpha: 1, y: 0, duration: 1, ease: "ago", delay }), "0px");
       });
     },
     { scope: root },

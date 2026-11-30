@@ -8,6 +8,7 @@ import { deferInit } from "@/lib/deferInit";
 import { glBus, webglOk } from "@/lib/glbus";
 import { useNear } from "@/lib/useNear";
 import type { FabricState } from "@/components/gl/FabricGL";
+import { isTouch } from "@/lib/touch";
 
 const FabricGL = dynamic(() => import("@/components/gl/FabricGL"), { ssr: false });
 
@@ -50,7 +51,8 @@ export default function Materia() {
 
   // carica three.js solo quando la sezione si avvicina
   useEffect(() => {
-    if (prefersReduced() || !webglOk()) return;
+    // telefono/tablet: niente WebGL (three.js non si scarica), le macro sono foto una sotto l'altra
+    if (prefersReduced() || !webglOk() || isTouch()) return;
     const io = new IntersectionObserver(
       ([e]) => {
         if (!e.isIntersecting) return;
@@ -160,7 +162,7 @@ export default function Materia() {
   }, [gl]);
 
   return (
-    <section ref={root} id="materia" data-tone="dark" aria-labelledby="materia-title" className="relative text-carta">
+    <section ref={root} id="materia" data-tone="dark" aria-labelledby="materia-title" className="relative text-carta touch:bg-grafite">
       <div data-stage className="relative z-[2] h-svh overflow-hidden" data-cursor>
         {/* macro HTML: fallback e reduced-motion */}
         {TESSUTI.map((t, i) => (
@@ -186,11 +188,17 @@ export default function Materia() {
               Materia
             </h2>
             <p className="mt-3 max-w-xs text-sm text-carta/80">
-              Materiali dichiarati, grammature vere. <span className="hidden md:inline">Passa la mano sul tessuto.</span>
+              Materiali dichiarati, grammature vere. <span className="hidden md:inline touch:hidden">Passa la mano sul tessuto.</span>
             </p>
           </header>
 
-          <div className="relative h-[46vw] max-h-[60svh] md:h-[30vw]">
+          {/* touch: nome fermo (niente marquee legato allo scroll) */}
+          <div aria-hidden="true" className="hidden touch:block">
+            <p className="font-display text-[15vw] uppercase leading-[0.85]">{TESSUTI[0].nome}</p>
+            <p className="tag mt-3 text-filo">{TESSUTI[0].spec}</p>
+          </div>
+
+          <div className="relative h-[46vw] max-h-[60svh] md:h-[30vw] touch:hidden">
             {TESSUTI.map((t, i) => (
               <div
                 key={t.nome}
@@ -220,6 +228,20 @@ export default function Materia() {
             ))}
           </ul>
         </div>
+      </div>
+
+      {/* telefono/tablet: gli altri tre tessuti come sezioni normali, una sotto l'altra (niente pin) */}
+      <div className="hidden touch:block">
+        {TESSUTI.slice(1).map((t) => (
+          <div key={t.nome} className="relative h-[85svh] overflow-hidden">
+            <Image src={t.img} alt={t.alt} fill sizes="100vw" className="object-cover" />
+            <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_40%,rgb(20_20_20/0.55))]" />
+            <div aria-hidden="true" className="absolute inset-x-0 bottom-0 px-4 pb-14 md:px-10">
+              <p className="font-display text-[15vw] uppercase leading-[0.85]">{t.nome}</p>
+              <p className="tag mt-3 text-filo">{t.spec}</p>
+            </div>
+          </div>
+        ))}
       </div>
     </section>
   );

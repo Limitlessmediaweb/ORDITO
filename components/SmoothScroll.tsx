@@ -4,6 +4,7 @@ import { createContext, useContext, useEffect, useRef, useState, type ReactNode 
 import Lenis from "lenis";
 import { usePathname } from "next/navigation";
 import { gsap, ScrollTrigger, prefersReduced } from "@/lib/gsap";
+import { isTouch } from "@/lib/touch";
 
 const LenisCtx = createContext<Lenis | null>(null);
 export const useLenis = () => useContext(LenisCtx);
@@ -14,7 +15,8 @@ export default function SmoothScroll({ children }: { children: ReactNode }) {
   const pathname = usePathname();
 
   useEffect(() => {
-    if (prefersReduced()) return;
+    // telefono/tablet: scroll nativo (Lenis su touch ferma l'inerzia di iPhone)
+    if (prefersReduced() || isTouch()) return;
     const l = new Lenis({ autoRaf: false, lerp: 0.11, wheelMultiplier: 0.9 });
     l.on("scroll", ScrollTrigger.update);
     const tick = (t: number) => l.raf(t * 1000);
@@ -50,7 +52,7 @@ export default function SmoothScroll({ children }: { children: ReactNode }) {
     lenis?.scrollTo(0, { immediate: true, force: true });
     window.scrollTo(0, 0);
     const id = requestAnimationFrame(() => {
-      ScrollTrigger.refresh();
+      if (!isTouch()) ScrollTrigger.refresh();
       goToHash();
     });
     return () => cancelAnimationFrame(id);

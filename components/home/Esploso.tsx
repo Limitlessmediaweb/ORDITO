@@ -195,11 +195,11 @@ export default function Esploso({ corto = false }: { corto?: boolean }) {
 
   return (
     <section ref={root} id="anatomia" aria-labelledby="anatomia-title" className="relative">
-      <div data-stage className="relative h-svh overflow-hidden">
-        <div data-dark aria-hidden="true" className="absolute inset-0 bg-grafite" />
+      <div data-stage className="relative h-svh overflow-hidden touch:h-auto touch:min-h-svh">
+        <div data-dark aria-hidden="true" className="absolute inset-0 bg-grafite touch:hidden" />
 
-        <div data-ink className="relative z-10 flex h-full flex-col items-center justify-center text-grafite">
-          <header data-intro-copy className="absolute left-4 top-20 max-w-[18rem] md:left-10 md:top-28">
+        <div data-ink className="relative z-10 flex h-full flex-col items-center justify-center text-grafite touch:h-auto touch:pb-16 touch:pt-20">
+          <header data-intro-copy className="absolute left-4 top-20 max-w-[18rem] md:left-10 md:top-28 touch:static touch:mb-6 touch:self-stretch touch:max-w-none touch:px-4 md:touch:px-10">
             <p className="tag text-filo-ink">Cap. 02</p>
             <h2 id="anatomia-title" className="mt-2 font-display text-4xl uppercase leading-none md:text-6xl">
               Anatomia di una giacca
@@ -223,14 +223,14 @@ export default function Esploso({ corto = false }: { corto?: boolean }) {
                 ref={canvas}
                 role="img"
                 aria-label="La giacca ORD-JKT-01 si scompone nei suoi sette componenti: cappuccio, guscio, fodera, imbottitura, zip, polsini ed etichetta."
-                className="h-full w-full motion-reduce:hidden"
+                className="h-full w-full motion-reduce:hidden touch:hidden"
               />
               <Image
                 src="/media/jacket-exploded.webp"
                 alt="Vista esplosa della giacca ORD-JKT-01 con i sette componenti separati"
                 fill
                 sizes="60vh"
-                className="hidden object-cover motion-reduce:block"
+                className="hidden object-cover motion-reduce:block touch:block"
               />
             </div>
 
@@ -308,7 +308,7 @@ export default function Esploso({ corto = false }: { corto?: boolean }) {
           </ol>
 
           {!corto && (
-            <p data-count className="absolute bottom-24 left-5 md:bottom-12 md:left-auto md:right-16 md:text-right">
+            <p data-count className="absolute bottom-24 left-5 md:bottom-12 md:left-auto md:right-16 md:text-right touch:static touch:mt-8 touch:self-stretch touch:px-5 md:touch:px-10">
               <span className="block font-display text-5xl leading-none md:text-7xl">
                 <span data-count-n>7</span> <span className="text-filo">·</span> <span data-count-n>214</span>
               </span>

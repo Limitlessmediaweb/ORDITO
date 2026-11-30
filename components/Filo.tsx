@@ -2,6 +2,7 @@
 
 import { useRef } from "react";
 import { gsap, ScrollTrigger, useGSAP, prefersReduced } from "@/lib/gsap";
+import { isTouch, onScrollProgress } from "@/lib/touch";
 
 /**
  * Il filo che attraversa il sito: un'unica linea rossa sottile, fissa allo schermo,
@@ -17,6 +18,8 @@ export default function Filo() {
     }
     gsap.set(path.current, { drawSVG: "0% 0%" });
     const tween = gsap.to(path.current, { drawSVG: "0% 100%", ease: "none", paused: true });
+    // touch: avanzamento da un listener passivo, niente ScrollTrigger
+    if (isTouch()) return onScrollProgress((p) => tween.progress(p));
     ScrollTrigger.create({
       start: 0,
       end: "max",

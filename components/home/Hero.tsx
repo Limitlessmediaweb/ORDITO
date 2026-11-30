@@ -18,6 +18,28 @@ export default function Hero() {
         const { motion, fine } = ctx.conditions as { motion: boolean; fine: boolean };
         if (!motion) return;
 
+        // telefono/tablet: niente SplitText e niente scrub; entrata solo opacity/transform
+        if (!fine) {
+          const lines = q("[data-title] > span");
+          gsap.set(lines, { yPercent: 30, autoAlpha: 0 });
+          gsap.set(q("[data-jacket]"), { y: 40, scale: 0.96 });
+          gsap.set(q("[data-meta]"), { autoAlpha: 0 });
+          gsap.set(q("[data-stitch]"), { drawSVG: "0% 0%" });
+          const enterTouch = () => {
+            gsap
+              .timeline({ defaults: { ease: "ago" } })
+              .to(lines, { yPercent: 0, autoAlpha: 1, duration: 1.1, stagger: 0.12 })
+              .to(q("[data-jacket]"), { y: 0, scale: 1, duration: 1.4 }, 0.15)
+              .to(q("[data-meta]"), { autoAlpha: 1, duration: 0.6, stagger: 0.08 }, 0.6)
+              .to(q("[data-stitch]"), { drawSVG: "0% 100%", duration: 1.2, ease: "power1.inOut" }, 0.9);
+            gsap.to(q("[data-breath]"), { scale: 1.022, duration: 2.8, ease: "sine.inOut", yoyo: true, repeat: -1 });
+            gsap.to(q("[data-stitch-arrow]"), { strokeDashoffset: -16, duration: 1.2, ease: "none", repeat: -1 });
+          };
+          if (introDone()) enterTouch();
+          else window.addEventListener("ordito:intro-done", enterTouch, { once: true });
+          return () => window.removeEventListener("ordito:intro-done", enterTouch);
+        }
+
         const split = SplitText.create(q("[data-title] > span"), {
           type: "lines,chars",
           mask: "lines",
@@ -92,8 +114,8 @@ export default function Hero() {
         data-title
         className="pointer-events-none absolute inset-x-0 top-[21%] z-0 select-none text-center font-display uppercase leading-[0.86] tracking-[-0.01em] text-grafite md:top-[12%]"
       >
-        <span className="block text-[23vw] md:text-[19vw]">Ogni capo</span>
-        <span className="block text-[13.8vw] md:mt-[1vw] md:text-[11.6vw]">inizia da un filo</span>
+        <span className="block text-[23vw] max-md:touch:text-[21vw] md:text-[19vw]">Ogni capo</span>
+        <span className="block text-[13.8vw] max-md:touch:text-[13vw] md:mt-[1vw] md:text-[11.6vw]">inizia da un filo</span>
       </h1>
 
       <div className="relative z-10 [perspective:1100px]" data-tilt-wrap>
